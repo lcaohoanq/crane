@@ -22,5 +22,15 @@ and passing Go tests. Interactive selection and remote hosts are later work.
 - [x] v0.5 — Package manager dispatch for pacman, APT and DNF
 - [x] v0.6 — Inventory targeting for plan and apply
 
-These milestones track implementation. Before release, exercise APT and DNF
-on disposable Linux hosts and verify SSH and privilege escalation end to end.
+- [x] v0.7 — Fuzzy search and persistent selections while filtering
+- [x] v0.8 — Fifteen registry entries and target-specific package names
+- [x] v0.9 — CI, release archives and bootstrap script
+- [x] v1.0 — Verify archive installation, SSH and repeatable package installation
+
+## Verification
+
+Tested the amd64 archive in a clean directory, including repeated bootstrap,
+doctor and plan. Checked local profiles on Omarchy. Used isolated Ubuntu 24.04
+and Fedora 44 SSH targets for fzf preview, installation and a second apply
+with zero changes. ARM64 is cross-compiled. Non-root sudo over SSH and the
+full catalog on non-Arch targets still need coverage.

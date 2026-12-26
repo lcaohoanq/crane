@@ -4,7 +4,18 @@ Set up local development tools on Linux with Ansible.
 Crane installs missing packages from configured package repositories.
 It leaves services, accounts, shell configuration and existing versions alone.
 
-## Crane CLI
+## Install from a release
+
+Download the [Linux release](https://github.com/lcaohoanq/crane/releases/latest)
+and follow its checksum and install steps. Go is only needed for source builds.
+The installer links the extracted binary into `~/.local/bin`. Keep its directory
+in place. If another program already uses the name crane, run
+`CRANE_BIN_DIR="$HOME/.local/crane/bin" ./install.sh` and use that path.
+
+Try `crane tui` to browse the registry or `crane plan -p terminal` to
+preview Git, fzf, jq, ripgrep and tmux. Only apply after reviewing the plan.
+
+## Build from source
 
 On a supported Linux host, install Go 1.23+, GNU Make, uv and Python
 3.12–3.14. Build from the repository root as a regular user.
@@ -18,7 +29,7 @@ make build
 ./bin/crane apply --profile minimal
 ```
 
-Review the plan before applying the same profile. Only apply prompts for
+Review the plan before applying the same profile. Applying a profile or installing tools prompts for
 sudo. Keep the executable in this checkout's bin directory so it can locate
 the playbook and virtual environment. You can symlink it into your PATH.
 Run `make test-cli` for isolated command tests, including a simulated apply.
@@ -49,10 +60,10 @@ Add an entry under `crane_tools` in `registry/tools.yml` using a trusted
 package name and the executable it provides.
 
 ```yaml
-  ripgrep: { package: ripgrep, executable: rg }
+  tree: { package: tree, executable: tree }
 ```
 
-Add `- ripgrep` under `crane_selected` in a profile. To make a new profile,
+Add `- tree` under `crane_selected` in a profile. To make a new profile,
 copy `profiles/minimal.yml` to `profiles/work.yml`, edit the list and run
 `make plan PROFILE=work` before `make apply PROFILE=work`.
 
@@ -89,7 +100,7 @@ Use a fresh filename to avoid overwriting an existing profile.
 
 Arch and Omarchy use pacman. Debian and Ubuntu use APT with python3-apt.
 Fedora uses DNF with the corresponding system Python bindings. APT and DNF
-support is experimental. Package names are shared across targets and must
+support is experimental. Use `overrides: {apt: docker.io}` to customize a package by manager. Packages must
 exist in configured repositories. Crane never adds third-party repositories.
 Start with `crane install --dry-run fzf` on a new platform.
 
