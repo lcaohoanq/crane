@@ -15,7 +15,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-type tool struct{ Package, Executable string }
+type tool struct{ Package, Executable, Source string }
 type catalog struct {
 	Tools map[string]tool `yaml:"crane_tools"`
 	names []string
@@ -33,6 +33,9 @@ func load(root string) (catalog, error) {
 	for name, t := range db.Tools {
 		if !profileName.MatchString(name) || t.Package == "" || t.Executable == "" {
 			return db, fmt.Errorf("invalid registry entry %q", name)
+		}
+		if t.Source != "" && t.Source != "repo" && t.Source != "aur" {
+			return db, fmt.Errorf("invalid source %q for %q", t.Source, name)
 		}
 		db.names = append(db.names, name)
 	}
@@ -172,6 +175,9 @@ func (m picker) View() string {
 		}
 		if m.db.Tools[n].installed() {
 			status = lipgloss.NewStyle().Foreground(lipgloss.Color("78")).Render("installed")
+		}
+		if m.db.Tools[n].Source == "aur" {
+			status += " (AUR)"
 		}
 		fmt.Fprintf(&b, "%s [%s] %-18s %s\n", cursor, mark, n, status)
 	}

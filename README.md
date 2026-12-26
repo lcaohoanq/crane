@@ -56,7 +56,7 @@ taken, choose another location with `CRANE_BIN_DIR="$HOME/.local/crane/bin" ./in
 | Windows | WinGet | Planned |
 | macOS | Homebrew | Planned |
 
-Crane uses configured repositories. Package availability varies by distribution.
+Crane uses configured repositories by default. Arch users can also [select AUR packages](#aur-packages). Package availability varies by distribution.
 The [platform roadmap](PLAN.md#platform-roadmap) describes the proposed native
 Windows and macOS providers. **Current releases run on Linux only.**
 
@@ -127,6 +127,36 @@ Preview it with `crane plan -p work`. If a package is installed but its
 executable is missing from `PATH`, check your shell configuration.
 
 </details>
+
+## AUR packages
+
+For tools from the Arch User Repository, add `source: aur` under
+`crane_tools` in `registry/tools.yml`. The included Google Chrome entry uses
+Omarchy’s repository. On Arch systems where `pacman -Si google-chrome`
+cannot find Chrome, replace that entry with the following line.
+
+```yaml
+  google-chrome: { package: google-chrome, executable: google-chrome-stable, source: aur }
+```
+
+An omitted source and `source: repo` both use the configured repositories.
+
+```sh
+crane install --dry-run google-chrome
+crane install google-chrome
+```
+
+Crane skips executables already on PATH. Missing AUR tools require a
+non-root user on Arch with `yay` or `paru` installed. Crane prefers `yay`.
+Preview checks prerequisites without downloading or building packages.
+Apply installs repository packages first, then runs the helper with
+`--aur --needed`. Local installs require a terminal for review and may
+prompt for sudo again.
+
+**AUR build scripts run as your user.** Review the PKGBUILD and related
+files before applying. Remote installs pass `--noconfirm` and require
+noninteractive sudo for the helper. Ansible's become password is not
+passed to the helper.
 
 ## Remote hosts
 

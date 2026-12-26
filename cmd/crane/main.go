@@ -131,7 +131,9 @@ func run(c *cobra.Command, root, program string, args ...string) error {
 	if c.Flags().Changed("inventory") {
 		proc.Env = append(proc.Env, "ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED=true", "ANSIBLE_HOST_PATTERN_MISMATCH=error")
 	} else {
-		proc.Env = append(proc.Env, "ANSIBLE_REMOTE_TEMP="+filepath.Join(home, "tmp"))
+		// Ansible workers may have no controlling terminal for the AUR helper.
+		tty, _ := os.Readlink("/proc/self/fd/0")
+		proc.Env = append(proc.Env, "ANSIBLE_REMOTE_TEMP="+filepath.Join(home, "tmp"), "CRANE_TTY="+tty)
 	}
 	proc.Stdin = c.InOrStdin()
 	proc.Stdout = c.OutOrStdout()

@@ -21,3 +21,15 @@ crane_tools:
   yazi: { package: yazi, executable: yazi }
   # https://github.com/sharkdp/fd
   fd: { package: fd, executable: fd }
+  google-chrome: { package: google-chrome, executable: google-chrome-stable }
+  # https://insomnia.rest
+  insomnia: { package: insomnia-bin, executable: insomnia, source: aur }
+  postman:
+    package: postman-bin
+    executable: postman
+    source: aur
+  # https://aur.archlinux.org/packages/bruno
+  bruno:
+    package: bruno
+    executable: bruno
+    source: aur

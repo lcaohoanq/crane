@@ -37,3 +37,38 @@ func TestCatalog(t *testing.T) {
 		}
 	}
 }
+
+func TestRegistrySource(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(root+"/registry", 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, source := range []string{"aur", "repo", "unknown"} {
+		body := "crane_tools:\n  demo: {package: demo-bin, executable: demo, source: " + source + "}\n"
+		if err := os.WriteFile(root+"/registry/tools.yml", []byte(body), 0644); err != nil {
+			t.Fatal(err)
+		}
+		db, err := load(root)
+		if source == "unknown" {
+			if err == nil {
+				t.Fatal("accepted unknown package source")
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		cli := command(root)
+		cli.SetArgs([]string{"search", "demo"})
+		var buf bytes.Buffer
+		cli.SetOut(&buf)
+		if err := cli.Execute(); err != nil {
+			t.Fatal(err)
+		}
+		for _, output := range []string{buf.String(), (picker{db: db, height: 10}).View()} {
+			if strings.Contains(output, "(AUR)") != (source == "aur") {
+				t.Errorf("incorrect label for %s: %q", source, output)
+			}
+		}
+	}
+}
