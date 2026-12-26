@@ -4,3 +4,13 @@ crane_tools:
   fzf: { package: fzf, executable: fzf }
   tailscale: { package: tailscale, executable: tailscale }
   atuin: { package: atuin, executable: atuin }
+  docker: { package: docker, executable: docker, overrides: {apt: docker.io, dnf: moby-engine, dnf5: moby-engine} }
+  mise: { package: mise, executable: mise }
+  zoxide: { package: zoxide, executable: zoxide }
+  starship: { package: starship, executable: starship }
+  ripgrep: { package: ripgrep, executable: rg }
+  jq: { package: jq, executable: jq }
+  git: { package: git, executable: git }
+  neovim: { package: neovim, executable: nvim }
+  tmux: { package: tmux, executable: tmux }
+  btop: { package: btop, executable: btop }

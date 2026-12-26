@@ -1,0 +1,6 @@
+crane_selected:
+  - git
+  - fzf
+  - jq
+  - ripgrep
+  - tmux

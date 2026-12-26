@@ -7,9 +7,17 @@
   changed_when: false
   failed_when: crane_lookup.rc not in [0, 1, 127]
 
+- name: Resolve package names for the target
+  ansible.builtin.set_fact:
+    crane_packages: "{{ crane_packages | default({}) | combine({item: pkg}) }}"
+  vars:
+    entry: "{{ crane_tools[item] }}"
+    pkg: "{{ (entry.overrides | default({})).get(ansible_facts.pkg_mgr, entry.package) }}"
+  loop: "{{ crane_selected | unique }}"
+
 - name: Show detected paths and planned packages
   ansible.builtin.debug:
-    msg: "{{ item.item }} → {{ item.stdout if item.rc == 0 else ansible_facts.pkg_mgr ~ ': ' ~ crane_tools[item.item].package }}"
+    msg: "{{ item.item }} → {{ item.stdout if item.rc == 0 else ansible_facts.pkg_mgr ~ ': ' ~ crane_packages[item.item] }}"
   loop: "{{ crane_lookup.results }}"
   loop_control:
     label: "{{ item.item }}"
@@ -17,7 +25,7 @@
 - name: Install missing tools in one transaction
   vars:
     missing: "{{ crane_lookup.results | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
-    packages_to_install: "{{ missing | map('extract', crane_tools, 'package') | unique | list }}"
+    packages_to_install: "{{ missing | map('extract', crane_packages) | unique | list }}"
   become: "{{ not ansible_check_mode }}"
   when: missing | length > 0
   block:
