@@ -70,3 +70,17 @@ applying them. Only the pacman task requests elevated privileges.
 Run `./bin/crane tui`. Move with arrows or j/k, toggle tools with Space,
 then press Enter for a preview or a to apply. Press q or Esc to cancel.
 The selection only applies to this run.
+
+## Catalog
+
+```sh
+./bin/crane list
+./bin/crane search git
+./bin/crane install --dry-run fzf lazygit
+./bin/crane install fzf lazygit
+./bin/crane export > profiles/workstation.yml
+./bin/crane plan -p workstation
+```
+
+Export includes only registry executables found on the local PATH.
+Use a fresh filename to avoid overwriting an existing profile.
