@@ -4,7 +4,27 @@ Set up local development tools on Arch Linux and Omarchy with Ansible.
 Crane installs missing packages from configured pacman repositories.
 It leaves services, accounts, shell configuration and existing versions alone.
 
-## Quick start
+## Crane CLI
+
+On Arch Linux or Omarchy, install Go 1.23+, GNU Make, uv and Python
+3.12–3.14. Build from the repository root as a regular user.
+
+```sh
+make build
+./bin/crane init
+./bin/crane doctor
+./bin/crane plan
+./bin/crane plan --profile minimal
+./bin/crane apply --profile minimal
+```
+
+Review the plan before applying the same profile. Only apply prompts for
+sudo. Keep the executable in this checkout's bin directory so it can locate
+the playbook and virtual environment. You can symlink it into your PATH.
+Run `make test-cli` for isolated command tests, including a simulated apply.
+See [the implementation plan](PLAN.md) for scope and acceptance checks.
+
+## Make workflow
 
 Run from this directory as your regular user with Python 3.12–3.14,
 uv, GNU Make and pacman available. Applying changes requires sudo.

@@ -19,3 +19,10 @@ apply:
 
 test: syntax plan
 	$(MAKE) plan PROFILE=minimal
+
+.PHONY: build test-cli
+build:
+	go build -o bin/crane ./cmd/crane
+
+test-cli:
+	go test ./...
