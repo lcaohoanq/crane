@@ -9,7 +9,7 @@
 
 - name: Show detected paths and planned packages
   ansible.builtin.debug:
-    msg: "{{ item.item }} → {{ item.stdout if item.rc == 0 else 'pacman: ' ~ crane_tools[item.item].package }}"
+    msg: "{{ item.item }} → {{ item.stdout if item.rc == 0 else ansible_facts.pkg_mgr ~ ': ' ~ crane_tools[item.item].package }}"
   loop: "{{ crane_lookup.results }}"
   loop_control:
     label: "{{ item.item }}"
@@ -17,8 +17,26 @@
 - name: Install missing tools in one transaction
   vars:
     missing: "{{ crane_lookup.results | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
-  community.general.pacman:
-    name: "{{ missing | map('extract', crane_tools, 'package') | unique | list }}"
-    state: present
+    packages_to_install: "{{ missing | map('extract', crane_tools, 'package') | unique | list }}"
   become: "{{ not ansible_check_mode }}"
   when: missing | length > 0
+  block:
+    - name: Install Arch packages
+      community.general.pacman:
+        name: "{{ packages_to_install }}"
+        state: present
+      when: ansible_facts.pkg_mgr == 'pacman'
+
+    - name: Install Debian or Ubuntu packages
+      ansible.builtin.apt:
+        name: "{{ packages_to_install }}"
+        state: present
+        auto_install_module_deps: false
+      when: ansible_facts.pkg_mgr == 'apt'
+
+    - name: Install Fedora packages
+      ansible.builtin.dnf:
+        name: "{{ packages_to_install }}"
+        state: present
+        use_backend: "{{ ansible_facts.pkg_mgr }}"
+      when: ansible_facts.pkg_mgr in ['dnf', 'dnf5']

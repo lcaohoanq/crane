@@ -37,13 +37,20 @@ func command(root string) *cobra.Command {
 	}})
 	cli.AddCommand(&cobra.Command{Use: "doctor", Short: "Check prerequisites and playbook syntax", Args: cobra.NoArgs, RunE: func(c *cobra.Command, _ []string) error {
 		var issues []error
-		for _, name := range []string{"make", "uv", "pacman", "sudo", "/etc/arch-release", filepath.Join(root, ".venv/bin/ansible-playbook")} {
-			var err error
-			if name == "/etc/arch-release" {
-				_, err = os.Stat(name)
-			} else {
-				_, err = exec.LookPath(name)
+		manager := ""
+		for _, name := range []string{"pacman", "apt-get", "dnf5", "dnf"} {
+			if _, err := exec.LookPath(name); err == nil {
+				manager = name
+				break
 			}
+		}
+		if manager == "" {
+			issues = append(issues, errors.New("need pacman, apt or dnf"))
+		} else {
+			c.Println("OK", manager)
+		}
+		for _, name := range []string{"make", "uv", "sudo", filepath.Join(root, ".venv/bin/ansible-playbook")} {
+			_, err := exec.LookPath(name)
 			if err != nil {
 				issues = append(issues, err)
 				c.Println("MISSING", name)

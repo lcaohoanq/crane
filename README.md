@@ -1,12 +1,12 @@
 # Crane
 
-Set up local development tools on Arch Linux and Omarchy with Ansible.
-Crane installs missing packages from configured pacman repositories.
+Set up local development tools on Linux with Ansible.
+Crane installs missing packages from configured package repositories.
 It leaves services, accounts, shell configuration and existing versions alone.
 
 ## Crane CLI
 
-On Arch Linux or Omarchy, install Go 1.23+, GNU Make, uv and Python
+On a supported Linux host, install Go 1.23+, GNU Make, uv and Python
 3.12–3.14. Build from the repository root as a regular user.
 
 ```sh
@@ -27,7 +27,7 @@ See [the implementation plan](PLAN.md) for scope and acceptance checks.
 ## Make workflow
 
 Run from this directory as your regular user with Python 3.12–3.14,
-uv, GNU Make and pacman available. Applying changes requires sudo.
+uv, GNU Make and a supported package manager available. Applying changes requires sudo.
 
 ```sh
 make setup                 # Create .venv with Ansible and community.general
@@ -63,7 +63,7 @@ copy `profiles/minimal.yml` to `profiles/work.yml`, edit the list and run
 ```
 
 The playbook targets localhost only. Review registry and role changes before
-applying them. Only the pacman task requests elevated privileges.
+applying them. Only the package installation task requests elevated privileges.
 
 ## Interactive selection
 
@@ -84,3 +84,11 @@ The selection only applies to this run.
 
 Export includes only registry executables found on the local PATH.
 Use a fresh filename to avoid overwriting an existing profile.
+
+## Linux targets
+
+Arch and Omarchy use pacman. Debian and Ubuntu use APT with python3-apt.
+Fedora uses DNF with the corresponding system Python bindings. APT and DNF
+support is experimental. Package names are shared across targets and must
+exist in configured repositories. Crane never adds third-party repositories.
+Start with `crane install --dry-run fzf` on a new platform.
