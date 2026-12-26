@@ -67,7 +67,7 @@ func command(root string) *cobra.Command {
 		{"plan", "Preview changes without installing packages", "--check"},
 		{"apply", "Install missing tools with a sudo prompt", "--ask-become-pass"},
 	} {
-		var profile string
+		var profile, inventory, limit string
 		sub := &cobra.Command{Use: op.name, Short: op.help, Args: cobra.NoArgs, RunE: func(c *cobra.Command, _ []string) error {
 			if !profileName.MatchString(profile) {
 				return fmt.Errorf("invalid profile %q", profile)
@@ -79,8 +79,37 @@ func command(root string) *cobra.Command {
 			if _, err := exec.LookPath(play); err != nil {
 				return fmt.Errorf("run crane init first: %w", err)
 			}
-			return run(c, root, play, "-i", "localhost,", "site.yml", "-e", "crane_profile="+profile, op.flag)
+			args := []string{"-i", "localhost,", "site.yml", "-e", "crane_profile=" + profile, op.flag}
+			if c.Flags().Changed("inventory") {
+				if inventory == "" {
+					return errors.New("inventory path cannot be empty")
+				}
+				path, err := filepath.Abs(inventory)
+				if err != nil {
+					return err
+				}
+				info, err := os.Stat(path)
+				if err != nil {
+					return err
+				}
+				if !info.Mode().IsRegular() {
+					return errors.New("expected an inventory file")
+				}
+				args[1] = path
+				args = append(args, "-e", "crane_remote=true")
+				if c.Flags().Changed("limit") {
+					if !profileName.MatchString(limit) {
+						return errors.New("limit must be a single host alias or group name")
+					}
+					args = append(args, "--limit", limit)
+				}
+			} else if c.Flags().Changed("limit") {
+				return errors.New("--limit requires --inventory")
+			}
+			return run(c, root, play, args...)
 		}}
+		sub.Flags().StringVarP(&inventory, "inventory", "i", "", "trusted Ansible inventory file (all hosts unless limited)")
+		sub.Flags().StringVar(&limit, "limit", "", "restrict inventory to a host alias or group")
 		sub.Flags().StringVarP(&profile, "profile", "p", "default", "profile in profiles/ (without .yml)")
 		cli.AddCommand(sub)
 	}
@@ -96,7 +125,12 @@ func run(c *cobra.Command, root, program string, args ...string) error {
 	proc := exec.CommandContext(c.Context(), program, args...)
 	proc.Dir = root
 	home := filepath.Join(root, ".ansible")
-	proc.Env = append(proc.Environ(), "ANSIBLE_HOME="+home, "ANSIBLE_REMOTE_TEMP="+filepath.Join(home, "tmp"))
+	proc.Env = append(proc.Environ(), "ANSIBLE_HOME="+home)
+	if c.Flags().Changed("inventory") {
+		proc.Env = append(proc.Env, "ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED=true", "ANSIBLE_HOST_PATTERN_MISMATCH=error")
+	} else {
+		proc.Env = append(proc.Env, "ANSIBLE_REMOTE_TEMP="+filepath.Join(home, "tmp"))
+	}
 	proc.Stdin = c.InOrStdin()
 	proc.Stdout = c.OutOrStdout()
 	proc.Stderr = c.ErrOrStderr()

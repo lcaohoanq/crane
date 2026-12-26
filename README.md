@@ -62,7 +62,7 @@ copy `profiles/minimal.yml` to `profiles/work.yml`, edit the list and run
 .venv/bin/ansible-playbook -i localhost, site.yml --check -e crane_profile=minimal
 ```
 
-The playbook targets localhost only. Review registry and role changes before
+The playbook defaults to localhost. Review registry and role changes before
 applying them. Only the package installation task requests elevated privileges.
 
 ## Interactive selection
@@ -92,3 +92,22 @@ Fedora uses DNF with the corresponding system Python bindings. APT and DNF
 support is experimental. Package names are shared across targets and must
 exist in configured repositories. Crane never adds third-party repositories.
 Start with `crane install --dry-run fzf` on a new platform.
+
+## Inventory mode
+
+Use a trusted Ansible inventory file with SSH keys and Python on each Linux
+target. Without `--limit`, Crane targets **every host in the inventory**.
+Use a single group name or host alias (letters, digits, underscores, hyphens).
+Package detection runs on each target. Apply prompts for a shared sudo password.
+
+```ini
+[dev]
+builder ansible_host=192.0.2.10 ansible_user=developer
+```
+
+```sh
+./bin/crane plan -i hosts.ini --limit dev -p minimal
+./bin/crane apply -i hosts.ini --limit dev -p minimal
+```
+
+Only plan and apply accept inventory flags. The TUI and catalog remain local.

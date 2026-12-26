@@ -11,7 +11,7 @@ import (
 
 func TestCommands(t *testing.T) {
 	root := t.TempDir()
-	for _, path := range []string{"site.yml", "profiles/default.yml", "profiles/minimal.yml", ".venv/bin/ansible-playbook", "make"} {
+	for _, path := range []string{"hosts.ini", "site.yml", "profiles/default.yml", "profiles/minimal.yml", ".venv/bin/ansible-playbook", "make"} {
 		full := filepath.Join(root, path)
 		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
 			t.Fatal(err)
@@ -31,6 +31,9 @@ func TestCommands(t *testing.T) {
 		{[]string{"apply", "-p", "minimal"}, "-i localhost, site.yml -e crane_profile=minimal --ask-become-pass\n", false},
 		{[]string{"plan", "--profile", "../default"}, "", true},
 		{[]string{"apply", "--profile", "unknown"}, "", true},
+		{[]string{"plan", "--limit", "dev"}, "", true},
+		{[]string{"apply", "-i", ""}, "", true},
+		{[]string{"plan", "-i", root + "/hosts.ini", "--limit", "dev"}, "-i " + root + "/hosts.ini site.yml -e crane_profile=default --check -e crane_remote=true --limit dev\n", false},
 		{[]string{"apply", "unexpected"}, "", true},
 	} {
 		cli := command(root)

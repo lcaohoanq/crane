@@ -14,3 +14,13 @@ Keep package selection, detection and installation in Ansible.
 
 Acceptance requires a repeatable init, a successful doctor, both dry runs,
 and passing Go tests. Interactive selection and remote hosts are later work.
+
+## Follow-up milestones
+
+- [x] v0.3 — Bubble Tea tool selection and preview
+- [x] v0.4 — Catalog listing, search, installation and profile export
+- [x] v0.5 — Package manager dispatch for pacman, APT and DNF
+- [x] v0.6 — Inventory targeting for plan and apply
+
+These milestones track implementation. Before release, exercise APT and DNF
+on disposable Linux hosts and verify SSH and privilege escalation end to end.

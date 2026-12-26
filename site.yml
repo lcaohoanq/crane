@@ -1,10 +1,10 @@
 ---
-- name: Crane | Set up local development tools
-  hosts: localhost
-  connection: local
+- name: Crane | Set up development tools
+  hosts: "{{ 'all' if crane_remote | default(false) | bool else 'localhost' }}"
+  connection: "{{ 'ssh' if crane_remote | default(false) | bool else 'local' }}"
   gather_facts: false
   vars:
-    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    ansible_python_interpreter: "{{ 'auto_silent' if crane_remote | default(false) | bool else ansible_playbook_python }}"
     crane_profile: "{{ lookup('env', 'PROFILE') | default('default', true) }}"
   vars_files:
     - registry/tools.yml
