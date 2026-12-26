@@ -14,6 +14,7 @@ syntax:
 plan:
 	$(PLAY) --check
 
+apply: export CRANE_TTY := $(shell tty 2>/dev/null)
 apply:
 	$(PLAY) --ask-become-pass
 

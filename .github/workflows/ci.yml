@@ -13,4 +13,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: go vet ./... && go test -race ./... && make build
       - run: ./bin/crane init && ./bin/crane doctor
+      - run: bash tests/aur.sh
       - run: sudo apt-get update && ./bin/crane install --dry-run fzf

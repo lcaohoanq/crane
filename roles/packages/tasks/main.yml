@@ -7,44 +7,92 @@
   changed_when: false
   failed_when: crane_lookup.rc not in [0, 1, 127]
 
-- name: Resolve package names for the target
-  ansible.builtin.set_fact:
-    crane_packages: "{{ crane_packages | default({}) | combine({item: pkg}) }}"
+- name: Validate package sources
+  ansible.builtin.assert:
+    that:
+      - source in ['repo', 'aur']
+      - source != 'aur' or pkg is match('^[a-z0-9@_+][a-z0-9@._+-]*$')
+    fail_msg: "Invalid source or AUR package for {{ item }}"
+    quiet: true
   vars:
-    entry: "{{ crane_tools[item] }}"
-    pkg: "{{ (entry.overrides | default({})).get(ansible_facts.pkg_mgr, entry.package) }}"
+    source: "{{ crane_tools[item].source | default('repo') }}"
+    pkg: "{{ crane_tools[item].package }}"
   loop: "{{ crane_selected | unique }}"
 
-- name: Show detected paths and planned packages
-  ansible.builtin.debug:
-    msg: "{{ item.item }} → {{ item.stdout if item.rc == 0 else ansible_facts.pkg_mgr ~ ': ' ~ crane_packages[item.item] }}"
-  loop: "{{ crane_lookup.results }}"
+- name: Resolve missing packages by source
+  ansible.builtin.set_fact:
+    crane_repo: "{{ (crane_repo | default([]) + ([pkg] if source == 'repo' else [])) | unique }}"
+    crane_aur: "{{ (crane_aur | default([]) + ([entry.package] if source == 'aur' else [])) | unique }}"
+  vars:
+    entry: "{{ crane_tools[item.item] }}"
+    source: "{{ entry.source | default('repo') }}"
+    pkg: "{{ (entry.overrides | default({})).get(ansible_facts.pkg_mgr, entry.package) }}"
+  loop: "{{ crane_lookup.results | rejectattr('rc', 'equalto', 0) | list }}"
   loop_control:
     label: "{{ item.item }}"
 
-- name: Install missing tools in one transaction
+- name: Show detected paths
+  ansible.builtin.debug:
+    msg: "{{ item.item }} → {{ item.stdout }}"
+  loop: "{{ crane_lookup.results | selectattr('rc', 'equalto', 0) | list }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Show planned packages
+  ansible.builtin.debug:
+    msg: "{{ item.key }}: {{ item.value | join(', ') }}"
+  loop: "{{ planned | dict2items | selectattr('value') | list }}"
+  loop_control:
+    label: "{{ item.key }}"
   vars:
-    missing: "{{ crane_lookup.results | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
-    packages_to_install: "{{ missing | map('extract', crane_packages) | unique | list }}"
+    planned: "{{ {ansible_facts.pkg_mgr: crane_repo | default([]), 'aur': crane_aur | default([])} }}"
+
+- name: Check AUR prerequisites
+  ansible.builtin.include_tasks: check_aur.yml
+  when: crane_aur | default([]) | length > 0
+
+- name: Install missing repository packages in one transaction
   become: "{{ not ansible_check_mode }}"
-  when: missing | length > 0
+  when: crane_repo | default([]) | length > 0
   block:
     - name: Install Arch packages
       community.general.pacman:
-        name: "{{ packages_to_install }}"
+        name: "{{ crane_repo }}"
         state: present
       when: ansible_facts.pkg_mgr == 'pacman'
 
     - name: Install Debian or Ubuntu packages
       ansible.builtin.apt:
-        name: "{{ packages_to_install }}"
+        name: "{{ crane_repo }}"
         state: present
         auto_install_module_deps: false
       when: ansible_facts.pkg_mgr == 'apt'
 
     - name: Install Fedora packages
       ansible.builtin.dnf:
-        name: "{{ packages_to_install }}"
+        name: "{{ crane_repo }}"
         state: present
         use_backend: "{{ ansible_facts.pkg_mgr }}"
       when: ansible_facts.pkg_mgr in ['dnf', 'dnf5']
+
+- name: Build AUR packages as the target user
+  become: false
+  when:
+    - crane_aur | default([]) | length > 0
+    - not ansible_check_mode
+  block:
+    # Ansible workers lack a controlling terminal. Redirecting stdio alone
+    # leaves sudo unable to open /dev/tty. script allocates a PTY and returns
+    # the helper's exit code, with the transcript discarded.
+    - name: Run the local AUR helper in an interactive terminal
+      ansible.builtin.shell: >-
+        exec script -qec {{ helper_command | quote }} /dev/null
+        <"$CRANE_TTY" 1<>"$CRANE_TTY" 2>&1
+      vars:
+        helper_command: "{{ ([crane_helper.stdout, '-S', '--aur', '--needed'] + crane_aur) | map('quote') | join(' ') }}"
+      when: ansible_connection == 'local'
+
+    - name: Install remote AUR packages with noninteractive sudo
+      ansible.builtin.command:
+        argv: "{{ [crane_helper.stdout, '-S', '--aur', '--needed', '--noconfirm'] + crane_aur }}"
+      when: ansible_connection != 'local'

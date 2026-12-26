@@ -42,6 +42,9 @@ func addCatalogCommands(cli *cobra.Command, root string) {
 					status = "installed"
 					installed = append(installed, name)
 				}
+				if t.Source == "aur" {
+					status += " (AUR)"
+				}
 				if c.Name() != "export" {
 					fmt.Fprintf(c.OutOrStdout(), "%-20s %s\n", name, status)
 				}
