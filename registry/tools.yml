@@ -14,3 +14,4 @@ crane_tools:
   neovim: { package: neovim, executable: nvim }
   tmux: { package: tmux, executable: tmux }
   btop: { package: btop, executable: btop }
+  eza: { package: eza, executable: eza }
