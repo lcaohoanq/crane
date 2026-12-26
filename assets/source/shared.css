@@ -1,0 +1,26 @@
+:root {
+  --paper:#eef6f3; --ink:#102d3c; --accent:#006b70; --cardline:#aec9ca;
+  --beam:#28c9dc; --edge:#087e96; --mint:#8deaaa; --line:#123549; --grid:#d5e7e4;
+}
+html[data-theme="dark"] {
+  --paper:#0d1e2b; --ink:#e5f3f2; --accent:#70e8d1; --cardline:#315465;
+  --beam:#49d4e8; --edge:#148da8; --mint:#92efb1; --line:#07161e; --grid:#193444;
+}
+* {box-sizing:border-box}
+html,body {margin:0;background:#888}
+.sheet {width:max-content;padding:24px;display:flex;flex-direction:column;gap:16px}
+.item {zoom:2;position:relative;overflow:hidden;width:1200px;height:392px;
+  font-family:"Noto Sans",sans-serif;color:var(--ink);background:var(--paper)}
+.art {position:absolute;right:30px;top:0;width:585px;height:392px}
+.copy {position:absolute;left:64px;top:66px}
+strong {display:block;font-size:132px;letter-spacing:-9px;line-height:1.1;font-weight:900}
+p {margin:18px 0 0;font-size:31px;font-weight:550;line-height:1.3}
+small {font:700 20px "JetBrainsMono Nerd Font",monospace;letter-spacing:2px;color:var(--accent)}
+#banner-social {width:640px;height:320px}
+#banner-social .art {width:320px;height:240px;right:12px;top:40px}
+#banner-social .copy {left:44px;top:86px}
+#banner-social strong {font-size:77px;letter-spacing:-5px}
+#banner-social p {font-size:20px;margin-top:12px}
+#workflow {height:260px}
+text {font-size:26px;font-weight:650;fill:var(--ink)}
+.mono {font:700 22px "JetBrainsMono Nerd Font",monospace;fill:var(--accent)}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crane release artwork</title>
+<!--
+Concept: A gantry delivers one missing package to a terminal.
+Shapes: Triangular trusses, bent rails, folded cartons and a prompt.
+Type: Noto Sans Black and JetBrainsMono Nerd Font.
+Palette: TUI cyan marks movement, mint marks a resolved package.
+Presentation: Flat side elevation on pale paper or navy.
+Avoid: Generic cloud imagery and simulated terminal output.
+From the repo root, set FD to the path to frontdoor-core/scripts/fd.py.
+uvx --from playwright --with pillow python -I "$FD" render assets/source/readme.html --root assets --out assets --items workflow,banner-social
+uvx --from playwright --with pillow python -I "$FD" animate assets/source/readme.html --root assets --out assets --item banner --call 'sway({v})' --amp 5 --frames 48 --fps 12 --size 1800x588 --quality 82
+-->
+<script src="shared.js"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="sheet">
+<div class="item" id="banner">
+<div class="copy"><small>LINUX &nbsp; / &nbsp; ANSIBLE</small><strong>Crane</strong><p>Install the development tools<br>missing from your machine.</p></div>
+<svg class="art" viewBox="0 0 585 392" aria-hidden="true">
+<defs>
+<pattern id="truss" width="60" height="38" patternUnits="userSpaceOnUse"><path d="M0 37 30 1 60 37" stroke="var(--edge)" stroke-width="7" fill="none"/></pattern>
+</defs>
+<circle cx="321" cy="195" r="174" fill="var(--grid)"/>
+<g fill="none" stroke="var(--cardline)" stroke-width="2">
+<path d="M22 351H565M54 364H330M386 364H530M75 53v18m-9-9h18M527 141v18m-9-9h18M60 220v14m-7-7h14"/>
+<path stroke-dasharray="4 8" d="M36 188H551M293 29V348"/>
+</g>
+<g stroke="var(--line)" stroke-width="4" stroke-linejoin="round">
+<path fill="var(--edge)" d="M135 91 70 332H99L157 112H432L486 332H516L449 91Z"/>
+<path fill="var(--beam)" d="M116 91 50 332H79L137 112H451L505 332H534L468 91Z"/>
+<rect x="67" y="44" width="452" height="38" fill="url(#truss)"/>
+<g fill="var(--beam)">
+<rect x="54" y="34" width="478" height="12" rx="3"/>
+<rect x="54" y="81" width="478" height="17" rx="3"/>
+<path d="M36 329H110V349H36ZM476 329H549V349H476Z"/>
+</g>
+<g class="load">
+<path d="M272 94 285 156H301L314 94M293 170 247 205H339Z" fill="none" stroke="var(--ink)"/>
+<rect x="277" y="147" width="32" height="25" rx="7" fill="#ffb451"/>
+<path d="M239 201H347V275H239Z" fill="var(--mint)"/>
+<path d="M239 201 255 187H332L347 201Z" fill="#d8ffe3"/>
+<path d="M281 201 285 187H302L306 201V225L294 218L281 225Z" fill="#ffc267"/>
+<path d="M250 260H274M250 252H266"/>
+</g>
+<rect x="241" y="58" width="104" height="50" rx="7" fill="#ffb451"/>
+<path d="M254 96 268 71M276 96 290 71M298 96 312 71M320 96 334 71" stroke-width="9"/>
+<rect x="150" y="285" width="286" height="65" rx="10" fill="#102d3c" stroke="var(--edge)"/>
+<path d="M175 304 190 318 175 332M200 332H222" stroke="var(--mint)" stroke-width="6" fill="none"/>
+<path d="M250 315H320M250 326H290" stroke="var(--beam)" stroke-width="5"/>
+<path d="M389 318 399 328 418 307" stroke="var(--mint)" stroke-width="6" fill="none"/>
+</g></svg>
+</div>
+<div class="item" id="workflow">
+<svg viewBox="0 0 1200 260" width="1200" height="260">
+<g fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round">
+<path d="M225 130H329L317 118M329 130 317 142M616 130H670Q690 130 690 110V83Q690 63 710 63H770L758 51M770 63 758 75M670 130Q690 130 690 150V177Q690 197 710 197H770L758 185M770 197 758 209"/>
+</g>
+<g text-anchor="middle">
+<text x="131" y="122">Select tools</text><text class="mono" x="131" y="158">profile / TUI</text>
+<text x="470" y="122">On the target’s</text><text x="470" y="158" class="mono">PATH?</text>
+</g>
+<text x="800" y="56" class="mono">YES</text><text x="800" y="92">Keep the existing tool</text>
+<text x="800" y="188" class="mono">NO</text><text x="800" y="224">Check package status</text>
+</svg>
+</div>
+<div class="item" id="banner-social" data-social><div class="copy"><strong>Crane</strong><p>Development tools<br>for Linux</p></div></div>
+</div>
+<script>
+document.querySelector('#banner-social').append(document.querySelector('.art').cloneNode(true))
+function sway(angle) {
+  document.querySelector('#banner .load').setAttribute('transform','rotate('+angle+' 293 94)')
+}
+</script>
+</body></html>
