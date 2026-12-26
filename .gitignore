@@ -2,3 +2,4 @@
 .ansible/
 *.retry
 /bin/
+/dist/

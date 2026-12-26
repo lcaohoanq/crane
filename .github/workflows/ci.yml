@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: astral-sh/setup-uv@v6
+      - run: go vet ./... && go test -race ./... && make build
+      - run: ./bin/crane init && ./bin/crane doctor
+      - run: sudo apt-get update && ./bin/crane install --dry-run fzf

@@ -11,6 +11,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var version = "dev"
+
 func main() {
 	exe, err := os.Executable()
 	if err == nil {
@@ -28,7 +30,7 @@ func main() {
 }
 
 func command(root string) *cobra.Command {
-	cli := &cobra.Command{Use: "crane", Short: "Manage local development tools with Ansible", SilenceUsage: true, SilenceErrors: true}
+	cli := &cobra.Command{Use: "crane", Version: version, Short: "Manage development tools with Ansible", SilenceUsage: true, SilenceErrors: true}
 	cli.CompletionOptions.DisableDefaultCmd = true
 	cli.AddCommand(pickerCommand(root))
 	addCatalogCommands(cli, root)
