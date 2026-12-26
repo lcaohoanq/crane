@@ -1,0 +1,24 @@
+---
+- name: Look for executables on the user's PATH
+  ansible.builtin.shell: "command -v {{ crane_tools[item].executable | quote }}"
+  loop: "{{ crane_selected | unique }}"
+  register: crane_lookup
+  check_mode: false
+  changed_when: false
+  failed_when: crane_lookup.rc not in [0, 1, 127]
+
+- name: Show detected paths and planned packages
+  ansible.builtin.debug:
+    msg: "{{ item.item }} → {{ item.stdout if item.rc == 0 else 'pacman: ' ~ crane_tools[item.item].package }}"
+  loop: "{{ crane_lookup.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Install missing tools in one transaction
+  vars:
+    missing: "{{ crane_lookup.results | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
+  community.general.pacman:
+    name: "{{ missing | map('extract', crane_tools, 'package') | unique | list }}"
+    state: present
+  become: "{{ not ansible_check_mode }}"
+  when: missing | length > 0

@@ -1,0 +1,6 @@
+crane_selected:
+  - lazygit
+  - lazydocker
+  - fzf
+  - tailscale
+  - atuin

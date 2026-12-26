@@ -1,0 +1,6 @@
+crane_tools:
+  lazygit: { package: lazygit, executable: lazygit }
+  lazydocker: { package: lazydocker, executable: lazydocker }
+  fzf: { package: fzf, executable: fzf }
+  tailscale: { package: tailscale, executable: tailscale }
+  atuin: { package: atuin, executable: atuin }

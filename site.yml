@@ -1,0 +1,39 @@
+---
+- name: Crane | Set up local development tools
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    crane_profile: "{{ lookup('env', 'PROFILE') | default('default', true) }}"
+  vars_files:
+    - registry/tools.yml
+  pre_tasks:
+    - name: Check profile name
+      ansible.builtin.assert:
+        that: crane_profile is match('^[a-zA-Z0-9_-]+$')
+
+    - name: Load profile
+      ansible.builtin.include_vars:
+        file: "profiles/{{ crane_profile }}.yml"
+
+    - name: Validate tools before installing anything
+      ansible.builtin.assert:
+        that:
+          - crane_selected is sequence
+          - crane_selected is not string
+          - crane_selected is not mapping
+          - crane_selected | length > 0
+          - crane_selected | difference(crane_tools.keys() | list) | length == 0
+        fail_msg: "Expected a nonempty list of tools from registry/tools.yml. Got {{ crane_selected }}"
+
+    - name: Check for an Arch Linux base
+      ansible.builtin.stat:
+        path: /etc/arch-release
+      register: arch_release
+
+    - name: Require Arch Linux or Omarchy
+      ansible.builtin.assert:
+        that: arch_release.stat.exists
+  roles:
+    - packages
