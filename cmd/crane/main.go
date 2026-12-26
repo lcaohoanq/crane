@@ -30,6 +30,7 @@ func main() {
 func command(root string) *cobra.Command {
 	cli := &cobra.Command{Use: "crane", Short: "Manage local development tools with Ansible", SilenceUsage: true, SilenceErrors: true}
 	cli.CompletionOptions.DisableDefaultCmd = true
+	cli.AddCommand(pickerCommand(root))
 	cli.AddCommand(&cobra.Command{Use: "init", Short: "Set up the local Ansible environment", Args: cobra.NoArgs, RunE: func(c *cobra.Command, _ []string) error {
 		return run(c, root, "make", "setup")
 	}})

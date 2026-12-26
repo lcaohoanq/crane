@@ -64,3 +64,9 @@ copy `profiles/minimal.yml` to `profiles/work.yml`, edit the list and run
 
 The playbook targets localhost only. Review registry and role changes before
 applying them. Only the pacman task requests elevated privileges.
+
+## Interactive selection
+
+Run `./bin/crane tui`. Move with arrows or j/k, toggle tools with Space,
+then press Enter for a preview or a to apply. Press q or Esc to cancel.
+The selection only applies to this run.
