@@ -19,3 +19,20 @@ func TestPicker(t *testing.T) {
 		t.Fatal(m)
 	}
 }
+
+func TestFilter(t *testing.T) {
+	m := picker{db: catalog{names: []string{"fzf", "lazygit"}}, checked: map[string]bool{"fzf": true}}
+	press := func(k tea.KeyMsg) { next, _ := m.Update(k); m = next.(picker) }
+	for _, s := range []string{"/", "LGT"} {
+		press(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)})
+	}
+	press(tea.KeyMsg{Type: tea.KeyEnter})
+	press(tea.KeyMsg{Type: tea.KeySpace})
+	if len(m.matches()) != 1 || len(m.choices()) != 2 {
+		t.Fatal(m)
+	}
+	press(tea.KeyMsg{Type: tea.KeyEsc})
+	if len(m.matches()) != 2 {
+		t.Fatal(m)
+	}
+}

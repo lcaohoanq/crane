@@ -69,7 +69,7 @@ applying them. Only the package installation task requests elevated privileges.
 
 Run `./bin/crane tui`. Move with arrows or j/k, toggle tools with Space,
 then press Enter for a preview or a to apply. Press q or Esc to cancel.
-The selection only applies to this run.
+Press `/` to filter by letters in order, Enter to finish filtering and Esc to clear. Hidden selections are preserved. The selection only applies to this run.
 
 ## Catalog
 
